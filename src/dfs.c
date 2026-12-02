@@ -15,9 +15,6 @@ void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
         printf("Invalid starting node\n");
         return;
     }
-
-    
-
     bool visited[V] = {false};
 
     // DFS Path Reconstruction using the parent array
@@ -86,3 +83,57 @@ void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
 
     printf("\n");
 }
+
+//Checking for cycles in the graph using recursive DFS
+
+#define WHITE 0
+#define GRAY 1
+#define BLACK 2
+
+//Helper function for cycle detection
+bool cycle_dfs(Edge g[V][V], int node, int color[V])
+{
+    color[node] = GRAY;
+
+    for (int i = 0; i < V; i++)
+    {
+        if (!g[node][i].exists)
+            continue;
+
+        if (color[i] == GRAY)
+        {
+            printf("Cycle detected through edge %d -> %d\n",
+                   node, i);
+            return true;
+        }
+
+        if (color[i] == WHITE)
+        {
+            if (cycle_dfs(g, i, color))
+                return true;
+        }
+    }
+
+    color[node] = BLACK;
+    return false;
+}
+
+// We check for cycles in the entire graph in case the components are disconnected ( a failure in the analytics services node for example)
+
+bool has_cycle(Edge g[V][V])
+{
+    int color[V] = {WHITE};
+
+    for (int i = 0; i < V; i++)
+    {
+        if (color[i] == WHITE)
+        {
+            if (cycle_dfs(g, i, color))
+                return true;
+        }
+    }
+
+    return false;
+}
+
+
