@@ -2,7 +2,7 @@
 #include "graph.h"
 
 bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
-void dfs(Edge g[V][V], int startNode, unsigned int data_type);
+void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
 
 int main(void)
 {
@@ -32,11 +32,11 @@ int main(void)
     printf("\n=== DFS: NORMAL NETWORK ===\n");
     reset_graph(graph);
     init_graph(graph);
-    dfs(graph, 0, DATA_LOCATION);
+    dfs(graph, 0, 7 ,DATA_LOCATION);
 
     printf("\n=== DFS: COMPROMISED NETWORK ===\n");
     simulate_attack(graph);
-    dfs(graph, 0, DATA_LOCATION);
+    dfs(graph, 0, 7,DATA_LOCATION);
 
     return 0;
 }

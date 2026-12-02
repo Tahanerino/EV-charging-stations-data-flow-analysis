@@ -4,40 +4,83 @@
 #include "graph.h"
 #include "stack.c"
 
-void dfs(Edge g[V][V], int startNode, unsigned int data_type)
+#define WHITE 0
+#define GRAY 1
+#define BLACK 2
+
+void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
 {
-    if (startNode < 0 || startNode >= V) {
+    if (startNode < 0 || startNode >= V)
+    {
         printf("Invalid starting node\n");
         return;
     }
 
+    
+
     bool visited[V] = {false};
+
+    // DFS Path Reconstruction using the parent array
+
+    int parent[V];
+
+    for (int i = 0; i < V; i++)
+    {
+        parent[i] = -1;
+    }
 
     Stack s;
     initialize(&s);
 
-    push(&s, startNode);
+    visited[startNode] = true;
+    pushStack(&s, startNode);
 
     printf("DFS traversal: ");
 
-    while (!isEmpty(&s))
+    while (!isStackEmpty(&s))
     {
-        int cur = pop(&s);
+        int cur = popStack(&s);
 
-        if (!visited[cur])
+        printf("%d ", cur);
+
+        for (int i = V - 1; i >= 0; i--)
         {
-            visited[cur] = true;
-            printf("%d ", cur);
-
-            for (int i = V - 1; i >= 0; i--)
+            if (g[cur][i].exists &&
+                (g[cur][i].data_mask & data_type) &&
+                !visited[i])
             {
-                if (g[cur][i].exists &&
-                    (g[cur][i].data_mask & data_type) &&
-                    !visited[i])
-                {
-                    push(&s, i);
-                }
+                visited[i] = true;
+                parent[i] = cur;
+                pushStack(&s, i);
             }
+        }
+    }
+
+    printf("\n");
+
+    if (!visited[targetNode])
+    {
+        printf("No disclosure path found.\n");
+        return;
+    }
+
+    int path[V];
+    int count = 0;
+
+    for (int at = targetNode; at != -1; at = parent[at])
+    {
+        path[count++] = at;
+    }
+
+    printf("Disclosure path: ");
+
+    for (int i = count - 1; i >= 0; i--)
+    {
+        printf("%d", path[i]);
+
+        if (i > 0)
+        {
+            printf(" -> ");
         }
     }
 

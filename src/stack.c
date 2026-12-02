@@ -17,7 +17,7 @@ void initialize(Stack *stack) {
 
 //Check if the stack is empty
 
-bool isEmpty (Stack *stack) {
+bool isStackEmpty (Stack *stack) {
     if (stack->top == -1) {
         return true;
     }
@@ -25,7 +25,7 @@ bool isEmpty (Stack *stack) {
 }
 
 //Check if the stack is full 
-bool isFull(Stack *stack) {
+bool isStackFull(Stack *stack) {
     if (stack->top >= MAX_SIZE - 1){
         return true;
     }
@@ -33,8 +33,8 @@ bool isFull(Stack *stack) {
 }
 
 //Push an element in the stack
-void push (Stack *stack, int value) {
-    if(isFull(stack)) {
+void pushStack (Stack *stack, int value) {
+    if(isStackFull(stack)) {
         printf("Stack overflow");
         return;
     }
@@ -42,8 +42,8 @@ void push (Stack *stack, int value) {
 }
 
 // Pop an element from the stack
-int pop(Stack *stack) {
-    if (isEmpty(stack)) {
+int popStack(Stack *stack) {
+    if (isStackEmpty(stack)) {
         printf("Stack Underflow");
         return -1 ;
     }
@@ -53,8 +53,8 @@ int pop(Stack *stack) {
 }
 
 //Peek the top element of the stack
-int peek(Stack *stack) {
-    if (isEmpty(stack)){
+int peekStack(Stack *stack) {
+    if (isStackEmpty(stack)){
         printf("Stack is empty");
         return -1;
     }
