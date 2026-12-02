@@ -1,25 +1,6 @@
 #include <stdio.h>
 #include <stdbool.h>
-
-#define DATA_LOCATION 1
-#define DATA_TIME 2
-#define DATA_PAYMENT 4
-#define DATA_ID 8
-#define DATA_USAGE 16
-#define DATA_MODEL 32
-
-#define V 8
-
-typedef struct Edge
-{
-    bool exists;
-    int weight;
-    unsigned int data_mask;
-    bool authorized;
-} Edge;
-
-// Initialize adjacecy matrix
-Edge graph[V][V] = {0};
+#include "graph.h"
 
 void add_edge(Edge g[V][V], int src, int dest, int weight, unsigned int data_mask, bool authorized)
 {
@@ -105,8 +86,8 @@ void print_graph(Edge g[V][V])
             {
                 printf("%d -> %d | Weight: %d | Data mask: %u | Authorized: %s\n",
                        i, j,
-                       g[i][j].data_mask,
                        g[i][j].weight,
+                       g[i][j].data_mask,
                        g[i][j].authorized ? "Yes" : "No");
             }
         }
@@ -117,21 +98,4 @@ void simulate_attack(Edge g[V][V]) {
     // Compromised Gateway -> Unauthorized Observer
     add_edge(g, 2, 7, 7,
              DATA_LOCATION | DATA_TIME, false);
-}
-
-int main()
-{
-    init_graph(graph);
-
-    printf("=== NORMAL NETWORK ===\n");
-    print_graph(graph);
-
-    reset_graph(graph);
-    init_graph(graph);
-    simulate_attack(graph);
-
-    printf("\n=== COMPROMISED NETWORK ===\n");
-    print_graph(graph);
-
-    return 0;
 }
