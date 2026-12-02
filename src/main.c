@@ -4,6 +4,7 @@
 bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
 void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
 bool has_cycle(Edge g[V][V]);
+void dijkstra(Edge g[V][V], int startNode, int targetNode);
 
 int main(void)
 {
@@ -54,6 +55,12 @@ int main(void)
 
     printf("Contains cycle: %s\n",
            has_cycle(graph) ? "YES" : "NO");
+
+    reset_graph(graph);
+    init_graph(graph);
+
+    printf("\n=== DIJKSTRA: EV TO BILLING ===\n");
+    dijkstra(graph, 0, 5);
 
     return 0;
 }
