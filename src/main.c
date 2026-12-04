@@ -5,6 +5,7 @@ bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
 void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
 bool has_cycle(Edge g[V][V]);
 void dijkstra(Edge g[V][V], int startNode, int targetNode);
+bool check_path_privacy(Edge g[V][V], int path[], int length, unsigned int data_type);
 
 int main(void)
 {
@@ -62,5 +63,26 @@ int main(void)
     printf("\n=== DIJKSTRA: EV TO BILLING ===\n");
     dijkstra(graph, 0, 5);
 
+    reset_graph(graph);
+    init_graph(graph);
+
+    int normal_path[] = {0, 1, 2};
+    int payment_path[] = {0, 1, 2, 5};
+    int identifier_path[] = {0, 1, 2, 5};
+    int attack_path[] = {0, 1, 2, 7};
+
+    printf("\n=== TEST 1: NORMAL LOCATION FLOW ===\n");
+    check_path_privacy(graph, normal_path, 3, DATA_LOCATION);
+
+    printf("\n=== TEST 2: INVALID PAYMENT FLOW ===\n");
+    check_path_privacy(graph, payment_path, 4, DATA_PAYMENT);
+
+    printf("\n=== TEST 3: AUTHORIZED IDENTIFIER FLOW ===\n");
+    check_path_privacy(graph, identifier_path, 4, DATA_ID);
+
+    simulate_attack(graph);
+
+    printf("\n=== TEST 4: COMPROMISED LOCATION FLOW ===\n");
+    check_path_privacy(graph, attack_path, 4, DATA_LOCATION);
     return 0;
 }
