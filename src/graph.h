@@ -27,5 +27,6 @@ void init_graph(Edge g[V][V]);
 void reset_graph(Edge g[V][V]);
 void print_graph(Edge g[V][V]);
 void simulate_attack(Edge g[V][V]);
+const char *get_data_type_name(unsigned int data_type);
 
 #endif

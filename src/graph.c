@@ -99,3 +99,17 @@ void simulate_attack(Edge g[V][V]) {
     add_edge(g, 2, 7, 7,
              DATA_LOCATION | DATA_TIME, false);
 }
+
+//Helper function to get the data type
+const char *get_data_type_name(unsigned int data_type)
+{
+    switch (data_type) {
+        case DATA_LOCATION: return "LOCATION";
+        case DATA_TIME:     return "TIME";
+        case DATA_PAYMENT:  return "PAYMENT";
+        case DATA_ID:       return "ID";
+        case DATA_USAGE:    return "USAGE";
+        case DATA_MODEL:    return "MODEL";
+        default:            return "UNKNOWN";
+    }
+}

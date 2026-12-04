@@ -26,7 +26,7 @@ bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
     visited[startNode] = true;
     enqueue(&q, startNode);
 
-    printf("BFS traversal: ");
+    printf("BFS traversal for data type %s:" , get_data_type_name(data_type));
 
     while (!isEmpty(&q))
     {

@@ -32,7 +32,7 @@ void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
     visited[startNode] = true;
     pushStack(&s, startNode);
 
-    printf("DFS traversal: ");
+    printf("DFS traversal for data type %s: ", get_data_type_name(data_type));
 
     while (!isStackEmpty(&s))
     {

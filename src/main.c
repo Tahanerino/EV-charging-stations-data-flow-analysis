@@ -14,7 +14,6 @@ int main(void)
 
     // Normal network
     printf("=== NORMAL NETWORK ===\n");
-
     bool location = bfs(graph, 0, 7, DATA_LOCATION);
     bool timestamp = bfs(graph, 0, 7, DATA_TIME);
 
