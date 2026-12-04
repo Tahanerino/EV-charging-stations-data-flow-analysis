@@ -1,7 +1,6 @@
 // In the graph.h file, we defined the Edge as having a field specifying whether it has authorized data transfers
 // Here, we want to analyze a specific path and determine whether it contains unauthorized data transfers
 
-
 #include <stdio.h>
 #include "privacy.h"
 
@@ -13,7 +12,8 @@ PrivacyResult check_path_privacy(
 {
     bool violation = false;
 
-    if (length < 1 || length > V || data_type == 0) {
+    if (length < 1 || length > V || data_type == 0)
+    {
         printf("Invalid path parameters\n");
         return INVALID_PATH;
     }
@@ -24,19 +24,22 @@ PrivacyResult check_path_privacy(
         int dest = path[i + 1];
 
         if (src < 0 || src >= V ||
-            dest < 0 || dest >= V) {
+            dest < 0 || dest >= V)
+        {
             printf("Invalid vertex in path\n");
             return INVALID_PATH;
         }
 
-        if (!g[src][dest].exists) {
+        if (!g[src][dest].exists)
+        {
             printf("%d -> %d: Edge does not exist\n",
                    src, dest);
             return INVALID_PATH;
         }
 
         // Check whether all requested data bits are supported
-        if ((g[src][dest].data_mask & data_type) != data_type) {
+        if ((g[src][dest].data_mask & data_type) != data_type)
+        {
             printf("%d -> %d: Requested data type not supported\n",
                    src, dest);
             return INVALID_PATH;
@@ -48,12 +51,25 @@ PrivacyResult check_path_privacy(
                    ? "Authorized"
                    : "UNAUTHORIZED");
 
-        if (!g[src][dest].authorized) {
+        if (!g[src][dest].authorized)
+        {
+            violation = true;
+        }
+
+        unsigned int allowed = allowed_data_for_vertex(dest);
+
+        if ((allowed & data_type) != data_type)
+        {
+            printf("%d -> %d: Recipient is not authorized "
+                   "for this data category\n",
+                   src, dest);
+
             violation = true;
         }
     }
 
-    if (violation) {
+    if (violation)
+    {
         printf("Privacy policy violation detected!\n");
         return PRIVACY_VIOLATION;
     }
@@ -61,4 +77,3 @@ PrivacyResult check_path_privacy(
     printf("All transfers are authorized.\n");
     return AUTHORIZED_PATH;
 }
-

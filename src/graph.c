@@ -113,3 +113,36 @@ const char *get_data_type_name(unsigned int data_type)
         default:            return "UNKNOWN";
     }
 }
+
+unsigned int allowed_data_for_vertex(int vertex)
+{
+    switch (vertex) {
+        case 0: // EV
+            return DATA_LOCATION | DATA_TIME |
+                   DATA_ID | DATA_USAGE;
+
+        case 1: // Charger
+        case 2: // Gateway
+            return DATA_LOCATION | DATA_TIME |
+                   DATA_PAYMENT | DATA_ID |
+                   DATA_USAGE | DATA_MODEL;
+
+        case 3: // FL Server
+            return DATA_MODEL;
+
+        case 4: // Operator
+            return DATA_USAGE | DATA_MODEL;
+
+        case 5: // Billing
+            return DATA_PAYMENT | DATA_ID;
+
+        case 6: // Analytics
+            return DATA_USAGE;
+
+        case 7: // External observer
+            return DATA_USAGE;
+
+        default:
+            return 0;
+    }
+}

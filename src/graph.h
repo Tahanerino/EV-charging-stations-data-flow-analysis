@@ -28,5 +28,6 @@ void reset_graph(Edge g[V][V]);
 void print_graph(Edge g[V][V]);
 void simulate_attack(Edge g[V][V]);
 const char *get_data_type_name(unsigned int data_type);
+unsigned int allowed_data_for_vertex(int vertex);
 
 #endif
