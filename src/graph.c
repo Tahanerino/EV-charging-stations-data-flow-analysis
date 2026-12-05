@@ -21,6 +21,18 @@ void add_edge(Edge g[V][V], int src, int dest, int weight, unsigned int data_mas
         printf("Weight should be nonnegative");
         return;
     }
+    
+    //Validate data mask
+    const unsigned int known_types =
+        DATA_LOCATION | DATA_TIME |
+        DATA_PAYMENT | DATA_ID |
+        DATA_USAGE | DATA_MODEL;
+
+    if (data_mask == 0 || (data_mask & ~known_types) != 0)
+    {
+        printf("Invalid data mask\n");
+        return;
+    }
     g[src][dest].exists = true;
     g[src][dest].weight = weight;
     g[src][dest].authorized = authorized;
@@ -28,7 +40,8 @@ void add_edge(Edge g[V][V], int src, int dest, int weight, unsigned int data_mas
 }
 
 // Adding edge following the established convention in the report
-void init_graph(Edge g[V][V]) {
+void init_graph(Edge g[V][V])
+{
     // EV -> Charger
     add_edge(g, 0, 1, 2,
              DATA_LOCATION | DATA_TIME | DATA_ID | DATA_USAGE, true);
@@ -94,55 +107,65 @@ void print_graph(Edge g[V][V])
     }
 }
 
-void simulate_attack(Edge g[V][V]) {
+void simulate_attack(Edge g[V][V])
+{
     // Compromised Gateway -> Unauthorized Observer
     add_edge(g, 2, 7, 7,
              DATA_LOCATION | DATA_TIME, false);
 }
 
-//Helper function to get the data type
+// Helper function to get the data type
 const char *get_data_type_name(unsigned int data_type)
 {
-    switch (data_type) {
-        case DATA_LOCATION: return "LOCATION";
-        case DATA_TIME:     return "TIME";
-        case DATA_PAYMENT:  return "PAYMENT";
-        case DATA_ID:       return "ID";
-        case DATA_USAGE:    return "USAGE";
-        case DATA_MODEL:    return "MODEL";
-        default:            return "UNKNOWN";
+    switch (data_type)
+    {
+    case DATA_LOCATION:
+        return "LOCATION";
+    case DATA_TIME:
+        return "TIME";
+    case DATA_PAYMENT:
+        return "PAYMENT";
+    case DATA_ID:
+        return "ID";
+    case DATA_USAGE:
+        return "USAGE";
+    case DATA_MODEL:
+        return "MODEL";
+    default:
+        return "UNKNOWN";
     }
 }
 
 unsigned int allowed_data_for_vertex(int vertex)
 {
-    switch (vertex) {
-        case 0: // EV
-            return DATA_LOCATION | DATA_TIME |
-                   DATA_ID | DATA_USAGE;
+    switch (vertex)
+    {
+    case 0: // EV
+        return DATA_LOCATION | DATA_TIME |
+               DATA_ID | DATA_USAGE;
 
-        case 1: // Charger
-        case 2: // Gateway
-            return DATA_LOCATION | DATA_TIME |
-                   DATA_PAYMENT | DATA_ID |
-                   DATA_USAGE | DATA_MODEL;
+    case 1: // Charger
+    case 2: // Gateway
+        return DATA_LOCATION | DATA_TIME |
+               DATA_PAYMENT | DATA_ID |
+               DATA_USAGE | DATA_MODEL;
 
-        case 3: // FL Server
-            return DATA_MODEL;
+    case 3: // FL Server
+        return DATA_MODEL;
 
-        case 4: // Operator
-            return DATA_USAGE | DATA_MODEL;
+    case 4: // Operator
+        return DATA_USAGE | DATA_MODEL;
 
-        case 5: // Billing
-            return DATA_PAYMENT | DATA_ID;
+    case 5: // Billing
+        return DATA_PAYMENT | DATA_ID;
 
-        case 6: // Analytics
-            return DATA_USAGE;
+    case 6: // Analytics
+        return DATA_USAGE;
 
-        case 7: // External observer
-            return DATA_USAGE;
+    case 7: // External observer
+        return DATA_USAGE;
 
-        default:
-            return 0;
+    default:
+        return 0;
     }
 }
