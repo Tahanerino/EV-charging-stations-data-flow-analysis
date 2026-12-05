@@ -1,0 +1,115 @@
+\documentclass[9pt,a4paper]{article}
+\usepackage[margin=1.45cm,top=1.45cm,bottom=1.35cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,multicol,booktabs,array,xcolor,graphicx,amsmath,enumitem,hyperref,fancyhdr}
+\hypersetup{colorlinks=true,urlcolor=blue!60!black,linkcolor=blue!60!black}
+\definecolor{navy}{HTML}{17324D}\definecolor{teal}{HTML}{137B82}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.7pt}
+\setlist[itemize]{topsep=1pt,itemsep=1pt,leftmargin=13pt}
+\setlist[enumerate]{topsep=1pt,itemsep=1pt,leftmargin=15pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize M155 Graph Algorithms | Fall 2026 | Page \thepage}\fancyfoot[R]{\footnotesize \textcolor{teal}{EV data-flow privacy}}
+\newcommand{\hsec}[1]{\vspace{4pt}{\color{navy}\large\bfseries #1}\par\vspace{1pt}}
+\newcommand{\subh}[1]{\textbf{\textcolor{teal}{#1}}}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{navy} Graph-Based Privacy and Cybersecurity Analysis\\of EV Charging Data Flows}\\[3pt]
+{\small M155 Graph Algorithms | Topic 2: Privacy-aware data flows | Final report, December 2026}\\[-1pt]
+{\footnotesize Team: Aya SQUALLI HOUSSAINI and Taha TAHIRI ALAOUI}
+\end{center}
+\vspace{-7pt}
+\hsec{1. Motivation and objective}
+Connected EV charging systems share station locations, session times, identifiers, billing data, charging usage summaries, and machine-learning updates. A misconfigured gateway can reveal sensitive attributes to an external recipient even when analytics and federated learning limit raw-data sharing. Our goal is to determine \emph{which types of data can reach an observer}, reconstruct possible disclosure routes, identify cycles, and compute least-cost routes. This is a \emph{synthetic privacy-flow analysis}, not a live intrusion detector, a measured attack model, or proof of driver identification.
+
+\hsec{2. Graph representation and assumptions}
+We represent the system as a directed weighted graph $G=(V,E)$ using a fixed $8\times8$ adjacency matrix of C \texttt{Edge} records. Each edge stores \texttt{exists}, nonnegative integer \texttt{weight}, bitmask \texttt{data\_mask}, and boolean \texttt{authorized}. Direct lookup is $O(1)$; matrix storage is $O(V^2)$. Costs are \emph{illustrative normalized communication/processing units}, not measured latency, risk scores, or attack probabilities.
+
+\begin{center}\small
+\begin{tabular}{@{}rllrll@{}}\toprule
+ID& Component & Role & ID&Component&Role\\\midrule
+0& EV & charging-data source &4& Operator& operations\\
+1& Charger& data collection&5&Billing& payments\\
+2& Gateway& forwarding/local processing&6&Analytics& usage aggregation\\
+3& FL server& model aggregation&7&Observer& limited external recipient\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Data flags:} LOCATION=1, TIME=2, PAYMENT=4, ID=8, USAGE=16, MODEL=32. Individual flows may advertise multiple categories; BFS/DFS query one category at a time. A path-level privacy check can request a combined mask and requires every traversed edge to support all requested bits.
+
+\begin{center}\small
+\begin{tabular}{@{}llrll@{}}\toprule
+Edge & Direction & Cost & Data categories & Status\\\midrule
+0$\to$1 & EV$\to$Charger &2& location, time, ID, usage&allowed\\
+1$\to$2 & Charger$\to$Gateway &3& location, time, ID, usage&allowed\\
+2$\to$3 & Gateway$\to$FL server &5& model&allowed\\
+3$\to$4 & FL server$\to$Operator &2& model&allowed\\
+2$\to$5 & Gateway$\to$Billing &4& payment, ID&allowed\\
+5$\to$6 & Billing$\to$Analytics &3& usage&allowed\\
+6$\to$7 & Analytics$\to$Observer &2& usage&allowed\\
+4$\to$6 & Operator$\to$Analytics &4& usage&allowed\\
+1$\to$4 & Charger$\to$Operator &3& usage&allowed\\
+2$\to$4 & Gateway$\to$Operator &6& usage&allowed\\
+\textcolor{red!70!black}{2$\to$7} & \textcolor{red!70!black}{Gateway$\to$Observer (attack)} &7& location, time&\textcolor{red!70!black}{not allowed}\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Normal case:} ten links; Observer 7 is allowed to receive aggregated USAGE only, not location, time, or identifiers. \textbf{Compromised case:} a new unauthorized $2\to7$ edge transfers LOCATION and TIME. We assume local components produce derived MODEL updates and USAGE summaries; the graph does not simulate transformations. Payment information on $2\to5$ is assumed gateway-local rather than forwarded from EV 0. These assumptions prevent falsely claiming end-to-end provenance.
+
+\newpage
+\hsec{3. Literature: relevance and limits}
+\subh{Babayomi and Kim (2025) [1].} Federated EV charging forecasting, local LSTM-autoencoder anomaly detection, and mitigation of anomalous readings motivate protecting raw local records while exchanging model updates. Their framework does not implement our network traversal, privacy-policy evaluator, or route-cost graph; we do not reproduce their forecasting metrics.
+
+\subh{Yuan et al. (2024) [2].} A graph-based conceptual vehicle-centric data-sharing ecosystem represents actors and sharing relationships. It motivates our vertex/edge design, but our eight-node graph and edge labels are a simplified, synthetic operational adaptation, not their published ontology or case-study graph.
+
+\subh{Cormen et al. (2022) [3].} \emph{Introduction to Algorithms} provides BFS, DFS, and shortest-path foundations used to justify correctness assumptions and complexity.
+
+\hsec{4. Algorithms and analysis}
+\begin{center}\small
+\begin{tabular}{@{}p{2.4cm}p{7.3cm}cc@{}}\toprule
+Algorithm & Application in this project & Time & Aux. space\\\midrule
+BFS & Follow directed edges that contain a requested category; report reachability from EV to Observer. Compare LOCATION and TIME results for potential co-availability. & $O(V^2)$ &$O(V)$\\
+DFS & Reconstruct one representative sensitive-data path via parent pointers. A three-color DFS separately identifies directed cycles, even in disconnected components. &$O(V^2)$ &$O(V)$\\
+Dijkstra & Minimize the sum of nonnegative \emph{communication costs} across all directed edges; reconstruct the minimum-cost topological route. &$O(V^2)$ &$O(V)$\\
+Privacy check & Verify existence of every edge, complete support for requested bits, edge authorization, and destination-specific permissions along a supplied path. &$O(L)$ &$O(1)$\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Implementation choices.} With a small fixed matrix, BFS/DFS scan all possible outgoing neighbors per visited vertex and Dijkstra linearly selects each next minimum-distance vertex. Hence $O(V^2)$, not the adjacency-list $O(V+E)$ bound. The Dijkstra implementation uses \texttt{long long} distances, preserving nonnegative input weights and avoiding confusion between a valid \texttt{INT\_MAX} route and unreachable states. The queue and stack are locally implemented in C. No graph library performs the algorithms.
+
+\hsec{5. Test method and reproducibility}
+The program includes a fixed normal scenario, an attack scenario, and a reproducible C test suite. Compile with \texttt{make}; run \texttt{./build/ev\_privacy}; invoke \texttt{make test} and \texttt{make sanitize}. Tests cover adjacency directionality, metadata, bad indices/masks, ordinary and compromised sensitive-data reachability, disclosure chains, directed cycles, shortest paths, zero-cost links, disconnected targets, malformed paths, and destination permissions.
+
+\textbf{Observer/linkability rule.} We flag \emph{potential} linkability when LOCATION and TIME can separately reach observer 7, assuming observations can be associated with the same charging session/pseudonym. This only establishes co-availability under that assumption, not correlation accuracy or identification of a driver.
+
+\newpage
+\hsec{6. Evaluation: expected versus observed}
+\begin{center}\small
+\begin{tabular}{@{}p{3.05cm}p{4.8cm}p{4.8cm}@{}}\toprule
+Scenario / parameters & Expected result & Actual C output / test result\\\midrule
+Normal, BFS $0\to7$ with LOCATION, TIME & Both unreachable; potential linkability NO & Both false; \texttt{Potential linkability: NO}\\
+Compromised ($2\to7$ added), BFS $0\to7$ & LOCATION and TIME reachable; potential linkability YES & Both true; \texttt{Potential linkability: YES}\\
+Normal DFS $0\to7$, LOCATION & No sensitive-data disclosure path & \texttt{No disclosure path found.}\\
+Compromised DFS $0\to7$, LOCATION & Disclosure chain $0\to1\to2\to7$ & \texttt{0 -> 1 -> 2 -> 7}\\
+Cycle analysis: normal; then add $4\to2$ & No cycle; then a directed cycle exists & \texttt{NO}; then \texttt{YES}\\
+Dijkstra $0\to5$, original weights & Route $0\to1\to2\to5$, cost $2+3+4=9$ & Cost 9, requested path reported\\
+Dijkstra: remove $2\to5$ & Destination unreachable & \texttt{No path exists from 0 to 5}\\
+Dijkstra: add $4\to5$, cost 2 & Cheaper topological route $0\to1\to4\to5$, cost 7 & Cost 7, expected path reported\\
+Privacy $[0,1,2,5]$, PAYMENT & Invalid: early edges lack PAYMENT & \texttt{INVALID\_PATH}\\
+Privacy $[0,1,2,7]$, LOCATION, attack & Unauthorized gateway edge and disallowed observer category & \texttt{PRIVACY\_VIOLATION}\\\bottomrule
+\end{tabular}
+\end{center}
+\subh{Test result.} Six modules passed: graph, BFS, DFS, Dijkstra, privacy, regression. This was verified with GCC warning flags and with AddressSanitizer plus UndefinedBehaviorSanitizer (6/6 in each mode). Unit tests assert return values and the test runner verifies shortest-path and DFS output strings. Re-run on the submission machine using \texttt{make test} and \texttt{make sanitize}.
+
+\hsec{7. What the results do and do not show}
+The model demonstrates that a single added gateway-to-observer flow can change sensitive-attribute reachability and trigger an explicit policy violation. It also shows why a least-cost communications route is not necessarily an authorized route. However, (i) paths and permissions are synthetic and static; (ii) BFS/DFS track categories, not individual records, timestamps, or identity correlation; (iii) an observer receiving both categories need not be able to join them; (iv) edge authorization is simplified and not cryptographic access control; (v) locally derived records and shared model updates are abstracted as edges; and (vi) no actual EV telemetry, FL training, anomaly detection, or re-identification experiments were performed. A true quantitative privacy-risk estimate requires real data and validated assumptions.
+
+\hsec{8. Learning outcomes}
+We connected classic graph operations to a concrete privacy threat model; learned to justify graph representation and nonnegative weights, test directed reachability and cycles, distinguish path optimization from policy compliance, and avoid equating possible linkability with confirmed identification.
+
+\hsec{References}
+{\footnotesize
+[1] O. Babayomi and D.-S. Kim, ``Federated Anomaly Detection and Mitigation for EV Charging Forecasting Under Cyberattacks,'' \emph{2025 International Conference on ICT Convergence (ICTC)}, 2025. \url{https://arxiv.org/abs/2511.17978}.\par
+[2] H. Yuan, A. Raza, N. Matyunin, J. Patra, and S. Li, ``A Graph-Based Model for Vehicle-Centric Data Sharing Ecosystem,'' \emph{IEEE ITSC}, pp. 3587--3594, 2024. DOI: \href{https://doi.org/10.1109/ITSC58415.2024.10919888}{10.1109/ITSC58415.2024.10919888}.\par
+[3] T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein, \emph{Introduction to Algorithms}, 4th ed. MIT Press, 2022.
+}
+\end{document}
+
+
+
+
