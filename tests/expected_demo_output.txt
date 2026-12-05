@@ -1,0 +1,49 @@
+=== NORMAL NETWORK ===
+BFS traversal for data type LOCATION: 0 1 2 
+BFS traversal for data type TIME: 0 1 2 
+Potential linkability: NO
+
+=== COMPROMISED NETWORK ===
+BFS traversal for data type LOCATION: 0 1 2 7 
+BFS traversal for data type TIME: 0 1 2 7 
+Potential linkability: YES
+
+=== DFS: NORMAL NETWORK ===
+DFS traversal for data type LOCATION: 0 1 2 
+No disclosure path found.
+
+=== DFS: COMPROMISED NETWORK ===
+DFS traversal for data type LOCATION: 0 1 2 7 
+Disclosure path: 0 -> 1 -> 2 -> 7
+
+=== CYCLE DETECTION: NORMAL ===
+Contains cycle: NO
+
+=== CYCLE DETECTION: MODIFIED GRAPH ===
+Cycle detected through edge 4 -> 2
+Contains cycle: YES
+
+=== DIJKSTRA: EV TO BILLING ===
+Minimum cost from 0 to 5: 9
+Shortest path: 0 -> 1 -> 2 -> 5
+
+=== TEST 1: NORMAL LOCATION FLOW ===
+0 -> 1: Authorized
+1 -> 2: Authorized
+All transfers are authorized.
+
+=== TEST 2: INVALID PAYMENT FLOW ===
+0 -> 1: Requested data type not supported
+
+=== TEST 3: AUTHORIZED IDENTIFIER FLOW ===
+0 -> 1: Authorized
+1 -> 2: Authorized
+2 -> 5: Authorized
+All transfers are authorized.
+
+=== TEST 4: COMPROMISED LOCATION FLOW ===
+0 -> 1: Authorized
+1 -> 2: Authorized
+2 -> 7: UNAUTHORIZED
+2 -> 7: Recipient is not authorized for this data category
+Privacy policy violation detected!
