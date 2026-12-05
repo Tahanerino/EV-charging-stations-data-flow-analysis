@@ -3,12 +3,9 @@
 
 #include<stdio.h>
 #include <stdbool.h> 
-#define MAX_SIZE 100 // define a max size for the stack for security purposes
+#include "stack.h"
 
-typedef struct Stack {
-    int arr[MAX_SIZE];
-    int top;
-} Stack;
+
 
 //Initialize the stack
 void initialize(Stack *stack) {

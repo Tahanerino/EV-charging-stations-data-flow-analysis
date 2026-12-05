@@ -4,14 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#define MAX_SIZE 100
+#include "queue.h"
 
 // Queue structure
-typedef struct Queue {
-    int items[MAX_SIZE];
-    int front;
-    int rear;
-} Queue;
+
 
 void initializeQueue(Queue *q){
     q->front = 0;

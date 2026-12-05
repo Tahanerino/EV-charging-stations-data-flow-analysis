@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "graph.h"
-#include "stack.c"
+#include "stack.h"
 
 #define WHITE 0
 #define GRAY 1

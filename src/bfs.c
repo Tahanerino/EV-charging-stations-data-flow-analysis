@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "graph.h"
-#include "queue.c"
+#include "queue.h"
 
 bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
 {

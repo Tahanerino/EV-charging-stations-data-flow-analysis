@@ -1,11 +1,7 @@
 #include <stdio.h>
 #include "graph.h"
 #include "privacy.h"
-
-bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
-void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type);
-bool has_cycle(Edge g[V][V]);
-void dijkstra(Edge g[V][V], int startNode, int targetNode);
+#include "algorithms.h"
 
 int main(void)
 {
