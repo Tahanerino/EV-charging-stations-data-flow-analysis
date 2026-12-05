@@ -6,6 +6,18 @@
 
 bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
 {
+
+    const unsigned int known_types =
+        DATA_LOCATION | DATA_TIME | DATA_PAYMENT |
+        DATA_ID | DATA_USAGE | DATA_MODEL;
+
+    if (data_type == 0 ||
+        (data_type & ~known_types) != 0 ||
+        (data_type & (data_type - 1)) != 0)
+    {
+        printf("Invalid data type\n");
+        return false;
+    }
     if (startNode < 0 || startNode >= V)
     {
         printf("Invalid starting node\n");
@@ -26,7 +38,7 @@ bool bfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
     visited[startNode] = true;
     enqueue(&q, startNode);
 
-    printf("BFS traversal for data type %s:" , get_data_type_name(data_type));
+    printf("BFS traversal for data type %s:", get_data_type_name(data_type));
 
     while (!isEmpty(&q))
     {

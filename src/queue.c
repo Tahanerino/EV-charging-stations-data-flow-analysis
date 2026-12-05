@@ -67,7 +67,7 @@ void printQueue(Queue *q) {
         printf("Queue is empty, nothing to print");
         return;
     }
-    for (int i = q->front + 1; i < q->rear; i++) {
+    for (int i = q->front; i < q->rear; i++) {
         printf("%d", q->items[i]);
     }
     printf("\n");
