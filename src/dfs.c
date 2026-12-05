@@ -15,6 +15,11 @@ void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
         printf("Invalid starting node\n");
         return;
     }
+
+    if (targetNode < 0 || targetNode >= V) {
+    printf("Invalid target node\n");
+    return;
+}
     bool visited[V] = {false};
 
     // DFS Path Reconstruction using the parent array
@@ -85,10 +90,6 @@ void dfs(Edge g[V][V], int startNode, int targetNode, unsigned int data_type)
 }
 
 //Checking for cycles in the graph using recursive DFS
-
-#define WHITE 0
-#define GRAY 1
-#define BLACK 2
 
 //Helper function for cycle detection
 bool cycle_dfs(Edge g[V][V], int node, int color[V])
