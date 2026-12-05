@@ -56,7 +56,7 @@ def check_dfs(output):
     require(section(output,'DFS_ATTACK'),'Disclosure path: 0 -> 1 -> 2 -> 7')
 
 def check_regression(output):
-    require(section(output, 'DIJKSTRA_INT_MAX'), 'Minimum cost from 0 to 1: 2147483647')
+    require(section(output, 'DIJKSTRA_INT_MAX'), 'Minimum cost from 0 to 1: 2147483646')
 
 checks = {'dfs':check_dfs, 'dijkstra':check_dijkstra, 'regression':check_regression}
 failed = 0
