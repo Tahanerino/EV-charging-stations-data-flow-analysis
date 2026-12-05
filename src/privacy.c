@@ -12,7 +12,12 @@ PrivacyResult check_path_privacy(
 {
     bool violation = false;
 
-    if (length < 1 || length > V || data_type == 0)
+    const unsigned int known_types = DATA_LOCATION | DATA_TIME |
+                                     DATA_PAYMENT | DATA_ID |
+                                     DATA_USAGE | DATA_MODEL;
+
+    if (path == NULL || length < 2 || length > V ||
+        data_type == 0 || (data_type & ~known_types) != 0)
     {
         printf("Invalid path parameters\n");
         return INVALID_PATH;
